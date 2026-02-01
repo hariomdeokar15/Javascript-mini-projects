@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Grid</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    .container {
+      display: grid;
+      gap: 20px; /* 20px space between items */
+      padding: 20px;
+    }
+
+    /* Mobile (default) → 1 column */
+    .container {
+      grid-template-columns: 1fr;
+    }
+
+    /* Tablet (min-width: 768px) → 2 columns */
+    @media (min-width: 768px) {
+      .container {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    /* Large screens (min-width: 1440px) → 3 columns */
+    @media (min-width: 1440px) {
+      .container {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .box {
+	  max-width:405px;
+      background: lightblue;
+      padding: 40px;
+      text-align: center;
+      font-size: 20px;
+      border-radius: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box">Div 1</div>
+    <div class="box">Div 2</div>
+    <div class="box">Div 3</div>
+    <div class="box">Div 4</div>
+    <div class="box">Div 5</div>
+    <div class="box">Div 6</div>
+  </div>
+</body>
+</html>

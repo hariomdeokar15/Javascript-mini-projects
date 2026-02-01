@@ -1,0 +1,79 @@
+* {
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-sizing: border-box;
+  font-family: Arial, sans-serif;
+}
+
+.calender-sec {
+  background-color: #000f00;
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  place-items: center;
+}
+
+.calender {
+  width: 300px;
+  background-color: #000;
+  border-radius: 10px;
+  color: white;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  color: white;
+  padding: 20px 20px;
+  background-color: orangered;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+}
+
+.month-year {
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.weekdays {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 10px;
+}
+
+.weekdays div {
+  width: calc(280px /7);
+}
+
+.days {
+  display: flex;
+  flex-wrap: wrap;
+  text-align: center;
+  padding: 0px 10px;
+}
+
+.days div {
+  color: white;
+  width: calc(40px);
+  padding: 10px;
+  border-radius: 5px;
+}
+
+.days div:hover {
+  background-color: white;
+  color: orangered;
+}
+
+.today {
+  background-color: orangered;
+  color: white;
+  border-radius: 5px;
+}
+
+.days .fade {
+  color: rgb(255, 255, 255, 0.5);
+}

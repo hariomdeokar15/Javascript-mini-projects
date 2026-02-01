@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Advanced To-Do App — HTML/CSS/JS</title>
+<style>
+  :root{
+    --bg:#0f1724; --panel:#0b1220; --muted:#9aa7b7; --accent:#06b6d4;
+    --card:#0f1a26; --glass:rgba(255,255,255,0.03);
+    --success:#10b981; --danger:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; font-family:Inter,system-ui,Segoe UI,Roboto,Arial;
+    background:linear-gradient(180deg,#071022 0%, #071b2b 100%);
+    color:#e6eef6; -webkit-font-smoothing:antialiased;
+    padding:20px;
+  }
+  .app { max-width:1200px; margin:0 auto; display:grid; grid-template-columns: 300px 1fr; gap:18px; align-items:start; }
+  .panel { background: linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); border-radius:10px; padding:14px; border:1px solid rgba(255,255,255,0.03); }
+  header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+  h1{font-size:1.1rem;margin:0}
+  .small { color:var(--muted); font-size:0.86rem }
+
+  /* Sidebar projects */
+  .projects { display:flex; flex-direction:column; gap:8px; margin-bottom:12px; }
+  .proj { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:8px; border-radius:8px; cursor:pointer; background:transparent; }
+  .proj.active { background: rgba(255,255,255,0.04); }
+  .proj .meta { display:flex; gap:8px; align-items:center; }
+  .proj .dot { width:10px; height:10px; border-radius:50%; background:#60a5fa; }
+
+  /* controls */
+  .controls { display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; }
+  button, input[type="button"], label { background:var(--card); color:inherit; border:1px solid rgba(255,255,255,0.03); padding:8px 10px; border-radius:8px; cursor:pointer; }
+  button:hover, label:hover { transform:translateY(-2px); }
+
+  /* main area */
+  .main { display:flex; flex-direction:column; gap:12px; }
+  .searchbar { display:flex; gap:8px; align-items:center; }
+  .searchbar input[type="search"]{ flex:1; padding:10px; border-radius:8px; border:1px solid rgba(255,255,255,0.04); background:transparent; color:inherit; }
+  .filters { display:flex; gap:8px; flex-wrap:wrap; margin-top:6px; }
+  .task-list { display:flex; flex-direction:column; gap:10px; margin-top:6px; }
+
+  /* task card */
+  .task { background:var(--glass); padding:12px; border-radius:10px; display:flex; gap:12px; align-items:flex-start; border:1px solid rgba(255,255,255,0.02); }
+  .task .left { display:flex; gap:10px; align-items:flex-start; }
+  .task .title { font-weight:600; font-size:1rem }
+  .task .meta { color:var(--muted); font-size:0.86rem; margin-top:6px }
+  .task .tags { display:flex; gap:6px; margin-top:8px; flex-wrap:wrap }
+  .tag { background:rgba(255,255,255,0.03); padding:4px 6px; font-size:0.78rem; border-radius:6px; color:var(--muted) }
+
+  .task-actions { margin-left:auto; display:flex; gap:6px; align-items:center; }
+  .btn-ghost { background:transparent; border:1px dashed rgba(255,255,255,0.04); padding:6px 8px; border-radius:8px; }
+
+  /* new task form */
+  .new-task { display:flex; gap:8px; align-items:center; }
+  .new-task input, .new-task select, .new-task textarea { background:transparent; border:1px solid rgba(255,255,255,0.04); padding:8px; border-radius:8px; color:inherit; }
+  .new-task textarea { min-height:64px; resize:vertical; }
+
+  /* subtasks */
+  .subtasks { margin-top:8px; display:flex; gap:8px; flex-direction:column }
+  .subtask { display:flex; gap:8px; align-items:center; }
+
+  /* history / undo redo */
+  .history { margin-top:8px; font-size:0.85rem; color:var(--muted); }
+
+  /* responsive */
+  @media (max-width:900px){
+    .app { grid-template-columns: 1fr; padding:12px; }
+    .projects { flex-direction:row; overflow:auto; gap:10px; }
+  }
+</style>
+</head>
+<body>
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="panel">
+      <header>
+        <div>
+          <h1>Projects</h1>
+          <div class="small">Organize your lists</div>
+        </div>
+        <div>
+          <button id="addProjectBtn" title="Add project">+ New</button>
+        </div>
+      </header>
+
+      <div id="projects" class="projects" aria-live="polite"></div>
+
+      <div class="controls" style="margin-top:12px">
+        <button id="exportBtn">Export JSON</button>
+        <label style="display:inline-block"><input id="importFile" type="file" accept="application/json" style="display:none">Import</label>
+        <button id="clearAllBtn" title="Clear all data">Clear</button>
+      </div>
+
+      <div class="history small" style="margin-top:12px">
+        <div><strong>Undo / Redo</strong></div>
+        <div style="display:flex;gap:8px;margin-top:6px">
+          <button id="undoBtn">Undo</button>
+          <button id="redoBtn">Redo</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main panel" role="main">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <div>
+          <div style="display:flex;gap:12px;align-items:center">
+            <div style="font-weight:700" id="activeProjectTitle">Inbox</div>
+            <div class="small" id="projectCount"></div>
+          </div>
+          <div class="small" id="projectSubtitle">Focus on what's important</div>
+        </div>
+
+        <div style="display:flex;gap:8px;align-items:center">
+          <button id="notifBtn">Enable Reminders</button>
+          <button id="shortcutsBtn">?</button>
+        </div>
+      </div>
+
+      <!-- search & filters -->
+      <div class="searchbar" style="margin-top:10px">
+        <input id="search" type="search" placeholder="Search tasks, tags or description (press /)" />
+        <select id="filterSelect" title="Filter">
+          <option value="all">All</option>
+          <option value="active">Active</option>
+          <option value="completed">Completed</option>
+          <option value="today">Due Today</option>
+          <option value="overdue">Overdue</option>
+          <option value="high">High Priority</option>
+        </select>
+        <button id="bulkCompleteBtn" class="btn-ghost">Complete Selected</button>
+        <button id="bulkDeleteBtn" class="btn-ghost">Delete Selected</button>
+      </div>
+
+      <!-- new task area -->
+      <div class="panel" style="margin-top:8px">
+        <form id="newTaskForm" class="new-task" autocomplete="off">
+          <input id="taskTitle" placeholder="Task title (press Enter to add)" required />
+          <input id="taskDue" type="date" />
+          <select id="taskPriority" title="Priority">
+            <option value="3">High</option>
+            <option value="2" selected>Normal</option>
+            <option value="1">Low</option>
+          </select>
+          <input id="taskTags" placeholder="tags,comma,separated" />
+          <button type="submit">Add</button>
+        </form>
+        <div class="small" style="margin-top:8px">Subtasks and description can be added after creating the task.</div>
+      </div>
+
+      <!-- tasks -->
+      <div style="margin-top:10px">
+        <div class="filters small" id="activeFilters"></div>
+        <div id="taskList" class="task-list" aria-live="polite"></div>
+      </div>
+
+      <!-- shortcuts modal -->
+      <div id="shortcutsModal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.6); align-items:center; justify-content:center">
+        <div style="background:var(--panel); padding:18px; border-radius:10px; width:420px; margin:auto">
+          <h3>Shortcuts</h3>
+          <ul class="small">
+            <li><strong>N</strong> — New task (focus)</li>
+            <li><strong>/</strong> — Focus search</li>
+            <li><strong>Ctrl/Cmd+Z</strong> — Undo</li>
+            <li><strong>Ctrl/Cmd+Y</strong> — Redo</li>
+            <li><strong>?</strong> — Toggle this box</li>
+          </ul>
+          <div style="text-align:right; margin-top:12px">
+            <button id="closeShortcuts">Close</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+/* Advanced To-Do App — plain JS
+   - persistent storage in localStorage
+   - undo/redo stacks (single-step but supports history)
+   - drag & drop between projects and reorder
+   - notifications for due soon (asks permission)
+*/
+
+// ---------- Utilities ----------
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2,8);
+const nowISO = () => new Date().toISOString();
+const STORAGE_KEY = 'adv_todo_plain_v1';
+
+function $(sel){ return document.querySelector(sel); }
+function $all(sel){ return Array.from(document.querySelectorAll(sel)); }
+
+function isSameDay(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+// ---------- App State ----------
+let state = {
+  projects: [
+    { id: 'inbox', title: 'Inbox', color: '#60a5fa' }
+  ],
+  tasks: [
+    // sample shape:
+    // { id, title, description, project, completed, priority, tags:[], due:ISO|null, subtasks:[{id,title,done}], createdAt }
+  ],
+  activeProject: 'inbox'
+};
+let undoStack = [], redoStack = [];
+
+// ---------- Persistence ----------
+function saveState(){
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch(e){ console.error('save failed', e); }
+}
+function loadState(){
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw){
+      const parsed = JSON.parse(raw);
+      if(parsed.projects) state.projects = parsed.projects;
+      if(parsed.tasks) state.tasks = parsed.tasks;
+      if(parsed.activeProject) state.activeProject = parsed.activeProject;
+    }
+  } catch(e){ console.error('load failed', e); }
+}
+loadState();
+
+// ---------- Undo / Redo ----------
+function pushSnapshot(){
+  undoStack.push(JSON.stringify(state));
+  if(undoStack.length > 50) undoStack.shift();
+  redoStack = []; // clear redo on new action
+  saveState();
+}
+function undo(){
+  if(!undoStack.length) return;
+  redoStack.push(JSON.stringify(state));
+  const last = undoStack.pop();
+  state = JSON.parse(last);
+  render();
+}
+function redo(){
+  if(!redoStack.length) return;
+  undoStack.push(JSON.stringify(state));
+  const next = redoStack.pop();
+  state = JSON.parse(next);
+  render();
+}
+
+// ---------- DOM references ----------
+const projectsEl = $('#projects');
+const activeProjectTitle = $('#activeProjectTitle');
+const projectCount = $('#projectCount');
+const projectSubtitle = $('#projectSubtitle');
+const taskListEl = $('#taskList');
+const filterSelect = $('#filterSelect');
+const searchInput = $('#search');
+const newTaskForm = $('#newTaskForm');
+const taskTitleInput = $('#taskTitle');
+const taskDueInput = $('#taskDue');
+const taskPrioritySelect = $('#taskPriority');
+const taskTagsInput = $('#taskTags');
+const addProjectBtn = $('#addProjectBtn');
+const exportBtn = $('#exportBtn');
+const importFile = $('#importFile');
+const clearAllBtn = $('#clearAllBtn');
+const undoBtn = $('#undoBtn');
+const redoBtn = $('#redoBtn');
+const notifBtn = $('#notifBtn');
+const shortcutsBtn = $('#shortcutsBtn');
+const shortcutsModal = $('#shortcutsModal');
+const closeShortcuts = $('#closeShortcuts');
+const bulkCompleteBtn = $('#bulkCompleteBtn');
+const bulkDeleteBtn = $('#bulkDeleteBtn');
+
+// ---------- Render ----------
+function renderProjects(){
+  projectsEl.innerHTML = '';
+  state.projects.forEach(p => {
+    const div = document.createElement('div');
+    div.className = 'proj' + (state.activeProject === p.id ? ' active' : '');
+    div.draggable = true;
+    div.innerHTML = `<div class="meta"><div class="dot" style="background:${p.color}"></div><div>${p.title}</div></div>
+                     <div style="display:flex;gap:8px;align-items:center">
+                       ${p.id !== 'inbox' ? `<button data-action="delete-project" data-id="${p.id}" title="Delete project" style="background:transparent;color:#ef4444;border:none">Del</button>` : ''}
+                       <button data-action="rename-project" data-id="${p.id}" style="background:transparent;border:none">✎</button>
+                     </div>`;
+    div.addEventListener('click', (e)=>{
+      if(e.target.dataset && (e.target.dataset.action === 'delete-project' || e.target.dataset.action === 'rename-project')) return;
+      state.activeProject = p.id;
+      render();
+    });
+    // drag over to move tasks into project
+    div.addEventListener('dragover', e=>e.preventDefault());
+    div.addEventListener('drop', e=>{
+      e.preventDefault();
+      const taskId = e.dataTransfer.getData('text/plain');
+      if(taskId) moveTaskToProject(taskId, p.id);
+    });
+    projectsEl.appendChild(div);
+  });
+  // add 'add new' clickable area
+  const addArea = document.createElement('div');
+  addArea.className = 'proj';
+  addArea.innerHTML = `<div class="meta"><div style="font-weight:600">+ Add Project</div></div>`;
+  addArea.addEventListener('click', ()=> promptAddProject());
+  //projectsEl.appendChild(addArea);
+  // Update header
+  activeProjectTitle.textContent = (state.projects.find(p=>p.id===state.activeProject) || {}).title || 'Project';
+  const count = state.tasks.filter(t=>t.project===state.activeProject).length;
+  projectCount.textContent = count ? `${count} task${count>1?'s':''}` : '';
+}
+function renderTasks(){
+  taskListEl.innerHTML = '';
+  const filter = filterSelect.value;
+  const q = (searchInput.value || '').trim().toLowerCase();
+
+  let tasks = state.tasks.filter(t => t.project === state.activeProject);
+
+  if(q){
+    tasks = tasks.filter(t => (t.title + ' ' + (t.description||'') + ' ' + (t.tags||[]).join(' ')).toLowerCase().includes(q));
+  }
+  if(filter === 'active') tasks = tasks.filter(t=>!t.completed);
+  if(filter === 'completed') tasks = tasks.filter(t=>t.completed);
+  if(filter === 'today') tasks = tasks.filter(t=>t.due && isSameDay(new Date(t.due), new Date()));
+  if(filter === 'overdue') tasks = tasks.filter(t=>t.due && new Date(t.due) < new Date() && !t.completed);
+  if(filter === 'high') tasks = tasks.filter(t=>t.priority === 3);
+
+  tasks.sort((a,b) => (b.priority - a.priority) || (new Date(a.createdAt) - new Date(b.createdAt)));
+
+  // show some active filters
+  const activeFilters = [];
+  if(q) activeFilters.push(`q: "${q}"`);
+  if(filter !== 'all') activeFilters.push(filter);
+  $('#activeFilters')?.remove?.(); // cleanup if previously created (older browsers)
+  // render tasks
+  tasks.forEach(t => {
+    const div = document.createElement('div');
+    div.className = 'task';
+    div.draggable = true;
+    div.dataset.id = t.id;
+    div.innerHTML = `
+      <div class="left">
+        <div style="display:flex;align-items:center;gap:10px">
+          <input type="checkbox" class="task-check" ${t.completed ? 'checked' : ''} />
+          <div>
+            <div class="title ${t.completed ? 'muted' : ''}">${escapeHtml(t.title)}</div>
+            <div class="meta">${t.description ? escapeHtml(t.description) + ' · ' : ''}${t.due ? 'Due ' + (new Date(t.due)).toLocaleDateString() : ''} ${t.priority===3? ' · High':''}</div>
+            <div class="tags">${(t.tags||[]).map(tag => `<span class="tag">#${escapeHtml(tag)}</span>`).join('')}</div>
+            ${t.subtasks && t.subtasks.length ? `<div class="subtasks">${t.subtasks.map(s=> `<div class="subtask"><input type="checkbox" class="subtask-check" data-sub="${s.id}" ${s.done?'checked':''}/> ${escapeHtml(s.title)}</div>`).join('')}</div>` : ''}
+          </div>
+        </div>
+      </div>
+      <div class="task-actions">
+        <button class="btn-ghost edit-btn">Edit</button>
+        <button class="btn-ghost more-btn">⋯</button>
+      </div>
+    `;
+    // drag events
+    div.addEventListener('dragstart', e => {
+      e.dataTransfer.setData('text/plain', t.id);
+      e.dataTransfer.effectAllowed = 'move';
+    });
+    // checkbox toggle
+    div.querySelector('.task-check').addEventListener('change', (e)=>{
+      pushSnapshot();
+      updateTask(t.id, { completed: e.target.checked });
+    });
+    // subtask toggles
+    div.querySelectorAll('.subtask-check').forEach(checkbox=>{
+      checkbox.addEventListener('change', (e)=>{
+        pushSnapshot();
+        const sid = e.target.dataset.sub;
+        updateSubtask(t.id, sid, { done: e.target.checked });
+      });
+    });
+
+    // edit button
+    div.querySelector('.edit-btn').addEventListener('click', ()=>{
+      openEditModal(t.id);
+    });
+    // more button (delete/move)
+    div.querySelector('.more-btn').addEventListener('click', ()=>{
+      const menu = document.createElement('div');
+      menu.style.position='absolute'; menu.style.background='var(--panel)';
+      menu.style.padding='8px'; menu.style.borderRadius='8px';
+      menu.style.border='1px solid rgba(255,255,255,0.03)';
+      menu.innerHTML = `<div style="display:flex;flex-direction:column;gap:8px">
+        <button data-action="move" style="background:transparent;border:none">Move</button>
+        <button data-action="duplicate" style="background:transparent;border:none">Duplicate</button>
+        <button data-action="delete" style="background:${'--danger'};border:none;color:#fff">Delete</button>
+      </div>`;
+      document.body.appendChild(menu);
+      const rect = div.getBoundingClientRect();
+      menu.style.left = (rect.right - 160) + 'px';
+      menu.style.top = (rect.top + window.scrollY + 24) + 'px';
+
+      function cleanup(){ menu.remove(); document.removeEventListener('click', cleanup); }
+      menu.addEventListener('click', (ev)=>{
+        ev.stopPropagation();
+        const act = ev.target.dataset.action;
+        if(act === 'delete'){ if(confirm('Delete task?')){ pushSnapshot(); deleteTask(t.id); } cleanup(); }
+        if(act === 'duplicate'){ pushSnapshot(); duplicateTask(t.id); cleanup(); }
+        if(act === 'move'){ const to = prompt('Move to project id (type exact id):', state.activeProject); if(to){ pushSnapshot(); updateTask(t.id, { project: to }); } cleanup(); }
+      });
+      setTimeout(()=>document.addEventListener('click', cleanup), 10);
+    });
+
+    taskListEl.appendChild(div);
+  });
+
+  projectSubtitle.textContent = (state.projects.find(p=>p.id===state.activeProject) || {}).title || 'Project';
+}
+
+// ---------- Task operations ----------
+function addTask({ title, due=null, priority=2, tags=[] }) {
+  pushSnapshot();
+  const task = {
+    id: uid(),
+    title: title || 'New Task',
+    description: '',
+    project: state.activeProject,
+    completed: false,
+    priority: Number(priority),
+    tags: tags.map(s=>s.trim()).filter(Boolean),
+    due: due || null,
+    subtasks: [],
+    createdAt: nowISO()
+  };
+  state.tasks.unshift(task);
+  render();
+}
+
+function updateTask(id, patch){
+  state.tasks = state.tasks.map(t => t.id === id ? ({ ...t, ...patch }) : t);
+  render();
+}
+
+function deleteTask(id){
+  state.tasks = state.tasks.filter(t => t.id !== id);
+  render();
+}
+
+function duplicateTask(id){
+  const orig = state.tasks.find(t => t.id === id);
+  if(!orig) return;
+  const copy = JSON.parse(JSON.stringify(orig));
+  copy.id = uid(); copy.title = orig.title + ' (copy)'; copy.createdAt = nowISO();
+  state.tasks.unshift(copy);
+  render();
+}
+
+function moveTaskToProject(id, projectId){
+  pushSnapshot();
+  updateTask(id, { project: projectId });
+}
+
+// subtasks
+function addSubtask(taskId, title){
+  pushSnapshot();
+  state.tasks = state.tasks.map(t => t.id === taskId ? ({ ...t, subtasks: [...(t.subtasks||[]), { id: uid(), title, done:false }] }) : t);
+  render();
+}
+function updateSubtask(taskId, subId, patch){
+  state.tasks = state.tasks.map(t => {
+    if(t.id !== taskId) return t;
+    return { ...t, subtasks: t.subtasks.map(s => s.id === subId ? ({ ...s, ...patch }) : s) };
+  });
+  render();
+}
+
+// ---------- Projects ----------
+function promptAddProject(){
+  const name = prompt('Project name');
+  if(!name) return;
+  pushSnapshot();
+  state.projects.push({ id: uid(), title: name, color: randomColor() });
+  render();
+}
+function deleteProject(id){
+  if(id === 'inbox'){ alert('Cannot delete Inbox'); return; }
+  if(!confirm('Delete project? Tasks will move to Inbox.')) return;
+  pushSnapshot();
+  state.tasks = state.tasks.map(t => t.project === id ? ({...t, project: 'inbox'}) : t);
+  state.projects = state.projects.filter(p => p.id !== id);
+  if(state.activeProject === id) state.activeProject = 'inbox';
+  render();
+}
+function renameProject(id){
+  const p = state.projects.find(x=>x.id===id);
+  if(!p) return;
+  const name = prompt('Rename project', p.title);
+  if(!name) return;
+  pushSnapshot();
+  p.title = name;
+  render();
+}
+function randomColor(){ const palette = ['#60a5fa','#f97316','#f59e0b','#34d399','#fb7185','#a78bfa']; return palette[Math.floor(Math.random()*palette.length)]; }
+
+// ---------- Modals / Edit ----------
+function openEditModal(taskId){
+  const t = state.tasks.find(x=>x.id===taskId);
+  if(!t) return;
+  // simple prompt-based editor for brevity
+  const title = prompt('Edit title', t.title);
+  if(title === null) return;
+  pushSnapshot();
+  t.title = title;
+  const desc = prompt('Description (leave blank to keep)', t.description || '');
+  if(desc !== null) t.description = desc;
+  const due = prompt('Due date (YYYY-MM-DD) or empty', t.due ? t.due.slice(0,10) : '');
+  if(due !== null) t.due = due ? new Date(due).toISOString() : null;
+  // subtasks
+  if(confirm('Add a subtask?')) {
+    const st = prompt('Subtask title');
+    if(st) addSubtask(taskId, st);
+  }
+  render();
+}
+
+// ---------- UI wiring ----------
+newTaskForm.addEventListener('submit', e=>{
+  e.preventDefault();
+  const title = taskTitleInput.value.trim();
+  if(!title) return;
+  pushSnapshot();
+  addTask({ title, due: taskDueInput.value || null, priority: taskPrioritySelect.value, tags: (taskTagsInput.value || '').split(',').map(s=>s.trim()).filter(Boolean) });
+  taskTitleInput.value = ''; taskDueInput.value=''; taskTagsInput.value='';
+});
+
+addProjectBtn.addEventListener('click', ()=> promptAddProject());
+
+projectsEl.addEventListener('click', e=>{
+  if(e.target.dataset && e.target.dataset.action === 'delete-project'){
+    const id = e.target.dataset.id;
+    deleteProject(id);
+  } else if(e.target.dataset && e.target.dataset.action === 'rename-project'){
+    const id = e.target.dataset.id;
+    renameProject(id);
+  }
+});
+
+// small helper to handle dynamic delete/rename buttons inside project node
+projectsEl.addEventListener('click', e=>{
+  const btn = e.target.closest('button');
+  if(!btn) return;
+  if(btn.dataset.action === 'delete-project'){ deleteProject(btn.dataset.id); }
+  if(btn.dataset.action === 'rename-project'){ renameProject(btn.dataset.id); }
+});
+
+// Export / Import
+exportBtn.addEventListener('click', ()=>{
+  const data = JSON.stringify(state, null, 2);
+  const blob = new Blob([data], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'todo-export.json'; a.click();
+  URL.revokeObjectURL(url);
+});
+
+importFile.addEventListener('change', (e)=>{
+  const file = e.target.files[0];
+  if(!file) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    try {
+      const parsed = JSON.parse(fr.result);
+      if(parsed.projects && parsed.tasks){
+        pushSnapshot();
+        state = parsed;
+        render();
+        alert('Import successful');
+      } else alert('Invalid file format');
+    } catch(err){ alert('Import failed'); }
+  };
+  fr.readAsText(file);
+});
+
+// clear all
+clearAllBtn.addEventListener('click', ()=>{
+  if(!confirm('Clear all data?')) return;
+  pushSnapshot();
+  state = { projects: [{id:'inbox', title:'Inbox', color:'#60a5fa'}], tasks: [], activeProject: 'inbox' };
+  render();
+});
+
+// undo redo
+undoBtn.addEventListener('click', undo);
+redoBtn.addEventListener('click', redo);
+
+// notifications
+notifBtn.addEventListener('click', async ()=>{
+  if(!('Notification' in window)){ alert('Notifications not supported'); return; }
+  const perm = await Notification.requestPermission();
+  if(perm === 'granted') alert('Notifications enabled — reminders will show when tasks are due soon (page must be open).');
+});
+
+// bulk actions
+bulkCompleteBtn.addEventListener('click', ()=>{
+  const checked = Array.from(document.querySelectorAll('.task input[type=checkbox].task-check:checked')).map(ch => ch.closest('.task').dataset.id);
+  if(!checked.length) return alert('No tasks selected');
+  pushSnapshot();
+  checked.forEach(id => updateTask(id, { completed: true }));
+});
+bulkDeleteBtn.addEventListener('click', ()=>{
+  const checked = Array.from(document.querySelectorAll('.task input[type=checkbox].task-check:checked')).map(ch => ch.closest('.task').dataset.id);
+  if(!checked.length) return alert('No tasks selected');
+  if(!confirm('Delete selected tasks?')) return;
+  pushSnapshot();
+  checked.forEach(id => deleteTask(id));
+});
+
+// keyboard shortcuts
+window.addEventListener('keydown', (e)=>{
+  // skip shortcuts when typing in inputs
+  const tag = (document.activeElement || {}).tagName || '';
+  if(tag === 'INPUT' || tag === 'TEXTAREA') {
+    if(e.key === 'Escape') (document.activeElement).blur();
+    return;
+  }
+  if(e.key === 'n' && !e.ctrlKey && !e.metaKey){ e.preventDefault(); taskTitleInput.focus(); return; }
+  if(e.key === '/') { e.preventDefault(); searchInput.focus(); return; }
+  if(e.key === '?'){ e.preventDefault(); toggleShortcuts(); return; }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z'){ e.preventDefault(); undo(); return; }
+  if((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y'){ e.preventDefault(); redo(); return; }
+});
+
+// search & filter
+searchInput.addEventListener('input', renderTasks);
+filterSelect.addEventListener('change', renderTasks);
+
+// shortcuts modal
+shortcutsBtn.addEventListener('click', toggleShortcuts);
+closeShortcuts?.addEventListener && closeShortcuts.addEventListener('click', toggleShortcuts);
+function toggleShortcuts(){ shortcutsModal.style.display = (shortcutsModal.style.display === 'flex') ? 'none' : 'flex'; }
+
+// periodic check for due soon tasks
+setInterval(() => {
+  const upcoming = state.tasks.filter(t => t.due && !t.completed && (new Date(t.due).getTime() - Date.now()) > 0 && (new Date(t.due).getTime() - Date.now()) <= 60*60*1000 );
+  if(upcoming.length && Notification.permission === 'granted'){
+    upcoming.slice(0,3).forEach(t => new Notification('Task due soon', { body: t.title }));
+  }
+}, 60*1000);
+
+// drag and drop reorder inside task list
+taskListEl.addEventListener('dragover', e => { e.preventDefault(); });
+taskListEl.addEventListener('drop', e => {
+  e.preventDefault();
+  const id = e.dataTransfer.getData('text/plain');
+  const target = e.target.closest('.task');
+  if(!id) return;
+  if(target){
+    // reorder: move dragged task before target in same project order
+    pushSnapshot();
+    const dragged = state.tasks.find(t=>t.id===id);
+    if(!dragged) return;
+    // remove dragged
+    state.tasks = state.tasks.filter(t=>t.id!==id);
+    // find index of target in state.tasks
+    const idx = state.tasks.findIndex(t => t.id === target.dataset.id);
+    state.tasks.splice(idx, 0, dragged);
+    render();
+  }
+});
+
+// helper escape HTML
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, (m)=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' })[m]); }
+
+// ---------- Initialization & rendering ----------
+function render(){
+  renderProjects();
+  renderTasks();
+  saveState();
+}
+
+render();
+
+// ---------- utility: open edit modal on double click to rename project ----------
+projectsEl.addEventListener('dblclick', (e)=>{
+  const pnode = e.target.closest('.proj');
+  if(!pnode) return;
+  const idx = Array.from(projectsEl.children).indexOf(pnode);
+  const proj = state.projects[idx];
+  if(!proj) return;
+  const name = prompt('Rename project', proj.title);
+  if(name){ pushSnapshot(); proj.title = name; render(); }
+});
+
+// ---------- helper shortcuts to update nested fields safely ----------
+function updateTaskFields(id, fn){
+  pushSnapshot();
+  state.tasks = state.tasks.map(t => t.id === id ? fn(t) : t);
+  render();
+}
+
+// ---------- initial sample data if empty ----------
+if(!state.tasks.length){
+  pushSnapshot();
+  state.tasks.unshift({
+    id: uid(), title: 'Welcome — try this advanced To-Do app', description: 'This app supports projects, tags, priorities, due dates, subtasks, drag & drop, export/import, undo/redo and notifications.',
+    project: 'inbox', completed:false, priority:2, tags:['welcome','try'], due: null, subtasks: [], createdAt: nowISO()
+  });
+  render();
+}
+</script>
+</body>
+</html>

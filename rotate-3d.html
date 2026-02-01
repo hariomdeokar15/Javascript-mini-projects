@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CSS Perspective Example</title>
+  <style>
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #f0f0f0;
+    }
+
+    /* Parent container with perspective */
+    .scene {
+      perspective: 1000px;
+      /* try changing this value */
+    }
+
+    .card {
+      width: 200px;
+      height: 200px;
+      background: linear-gradient(135deg, #00bcd4, #3f51b5);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-size: 20px;
+      border-radius: 12px;
+      transition: transform 100s;
+      transform-style: preserve-3d;
+      /* keep 3D effect */
+    }
+
+    /* Rotate on hover */
+    .scene:hover .card {}
+  </style>
+</head>
+
+<body>
+  <div class="scene">
+    <div class="card">3D Card</div>
+  </div>
+  <script>
+    const card = document.querySelector(".card");
+
+    card.addEventListener('click', () => { card.style.transform = "rotateY(12000deg)" });
+  </script>
+</body>
+
+</html>

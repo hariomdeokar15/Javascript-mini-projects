@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Grid</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+	body{ margin-top:300px;
+	}
+
+    .container {
+      display: grid;
+      gap: 20px; /* 20px space between items */
+      padding: 20px;
+    }
+
+    
+
+    .box, .box1 {
+	  max-width:405px;
+      background: lightblue;
+      padding: 0px;
+      text-align: center;
+      font-size: 20px;
+      border-radius: 10px;
+    }
+	button {
+  background-color: blue;
+  color: white;
+  padding: 10px 20px;
+  transition: background-color 0.5s ease, transform 0.3s ease;
+}
+
+button:hover {
+  background-color: red;
+  transform: scale(1.1);
+}
+.box {
+  background: orange;
+  transition: transform 1s linear; /* starts after 2s delay */
+}
+
+.box:hover  {
+  background: purple;
+    transform: rotate(90deg);
+  transform-origin:left;
+  
+}
+.box1:hover{
+transform: translate3d(50px, 100px, 200px);
+}
+.box {
+
+}
+
+
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="box">Div 1</div>
+    <div class="box1">Div 2</div>
+    <button>SEE MORE</button>
+  </div>
+  <script>
+   const box= document.querySelector(".box");
+    const box1= document.querySelector(".box1");
+    box.addEventListener('click', ()=>{box.style.transform="skew(1000deg, 100deg)"});
+    box1.addEventListener('click', ()=>{box1.style.transform="skew(1000deg, 2000deg)"});
+  </script>
+</body>
+</html>

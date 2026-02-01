@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Document</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+  <section class="sec">
+    <div class="container" id="user-container">
+
+    </div>
+    </div>
+  </section>
+  <script>
+    const container = document.getElementById("user-container");
+
+    fetch("./data.json").then(response => {
+      if (!response.ok) {
+        throw new Error("data is not fetch");
+      }
+      return response.json();
+      console.log(response.data)
+    }).then(users => {
+
+      users.forEach(user => {
+        const card = document.createElement("div");
+        card.classList.add("card");
+
+        card.innerHTML = `
+           <img src ="${user.photo}" alt="user image"/>
+           <h4>${user.name}</h4>
+           <p>${user.email}</p>
+           <address>${user.address}</address>
+          `;
+
+        container.appendChild(card);
+      });
+
+
+    }).catch(error => console.error("Error in loading: ", error));
+  </script>
+</body>
+
+</html>

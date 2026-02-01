@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Testimonial Slider</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      background: #0f1116;
+      font-family: Arial, sans-serif;
+      color: #fff;
+    }
+
+    .slider {
+      width: 80%;
+      max-width: 800px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .slides {
+      display: flex;
+      transition: transform 0.5s ease-in-out;
+    }
+
+    .slide {
+      min-width: 100%;
+      padding: 30px;
+      background: #161922;
+      border-radius: 12px;
+      text-align: center;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+    }
+
+    /* Stars */
+    .stars {
+      color: gold;
+      font-size: 20px;
+      margin-bottom: 15px;
+    }
+
+    /* Quote text */
+    .quote {
+      font-size: 18px;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      color: #ddd;
+    }
+
+    /* Profile */
+    .profile {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+    }
+
+    .profile img {
+      width: 45px;
+      height: 45px;
+      border-radius: 50%;
+      border: 2px solid #555;
+    }
+
+    .profile-info {
+      text-align: left;
+    }
+
+    .profile-info h4 {
+      margin: 0;
+      font-size: 16px;
+      color: #fff;
+    }
+
+    .profile-info p {
+      margin: 0;
+      font-size: 14px;
+      color: #aaa;
+    }
+
+    /* Dots */
+    .dots {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      margin: 0 6px;
+      background: #555;
+      border-radius: 50%;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .dot.active {
+      background: #7c5cff;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="slider">
+    <div class="slides">
+      <div class="slide">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"CryptoFlow has completely transformed my crypto trading experience. The real-time analytics and AI recommendations have significantly improved my returns."</p>
+        <div class="profile">
+          <img src="https://via.placeholder.com/45" alt="profile">
+          <div class="profile-info">
+            <h4>Michael Chen</h4>
+            <p>Full-time Trader</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 more identical slides -->
+      <div class="slide">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"CryptoFlow has completely transformed my crypto trading experience. The real-time analytics and AI recommendations have significantly improved my returns."</p>
+        <div class="profile">
+          <img src="https://via.placeholder.com/45" alt="profile">
+          <div class="profile-info">
+            <h4>Michael Chen</h4>
+            <p>Full-time Trader</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"CryptoFlow has completely transformed my crypto trading experience. The real-time analytics and AI recommendations have significantly improved my returns."</p>
+        <div class="profile">
+          <img src="https://via.placeholder.com/45" alt="profile">
+          <div class="profile-info">
+            <h4>Michael Chen</h4>
+            <p>Full-time Trader</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="slide">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"CryptoFlow has completely transformed my crypto trading experience. The real-time analytics and AI recommendations have significantly improved my returns."</p>
+        <div class="profile">
+          <img src="https://via.placeholder.com/45" alt="profile">
+          <div class="profile-info">
+            <h4>Michael Chen</h4>
+            <p>Full-time Trader</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dots -->
+    <div class="dots">
+      <span class="dot active" data-index="0"></span>
+      <span class="dot" data-index="1"></span>
+      <span class="dot" data-index="2"></span>
+      <span class="dot" data-index="3"></span>
+    </div>
+  </div>
+
+  <script>
+    const slides = document.querySelector('.slides');
+    const dots = document.querySelectorAll('.dot');
+    let index = 0;
+    const totalSlides = document.querySelectorAll('.slide').length;
+
+    function showSlide(i) {
+      index = (i + totalSlides) % totalSlides;
+      slides.style.transform = `translateX(${-index * 100}%)`;
+
+      dots.forEach(dot => dot.classList.remove('active'));
+      dots[index].classList.add('active');
+    }
+
+    dots.forEach(dot => {
+      dot.addEventListener('click', () => {
+        showSlide(parseInt(dot.dataset.index));
+      });
+    });
+
+    // Auto slide every 4s
+    setInterval(() => {
+      showSlide(index + 1);
+    }, 4000);
+  </script>
+</body>
+</html>

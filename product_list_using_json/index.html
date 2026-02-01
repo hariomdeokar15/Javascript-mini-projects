@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>product list using json file</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+  <header>
+    <nav class="navbar">
+      <div>
+        <h2>My Logo</h2>
+      </div>
+      <div class="btn">
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+      <ul class="menu">
+        <li>Home</li>
+        <li>About</li>
+        <li>Servicec</li>
+        <li>Contact</li>
+        <li>Help</li>
+      </ul>
+
+    </nav>
+  </header>
+  <main>
+    <section class="main-body">
+      <div class="sidebar">
+        <h2>Product List</h2>
+        <ul>
+          <li>Product 1</li>
+          <li>Product 2</li>
+          <li>Product 3</li>
+          <li>Product 4</li>
+          <li>Product 5</li>
+          <li>Product 6</li>
+        </ul>
+      </div>
+      <div class="container" id="container">
+
+      </div>
+    </section>
+  </main>
+</body>
+<script>
+  const container = document.getElementById("container");
+  container.innerHTML = "<p>Loading products...</p>";
+
+  fetch("https://dummyjson.com/products").then(res => {
+    if (!res.ok) {
+      throw new Error("Faild to liad a data from json");
+    }
+    return res.json();
+  }).then(products => {
+
+    container.innerHTML = "";
+
+    products.products.forEach(product => {
+      const card = document.createElement("div");
+      card.classList.add("card");
+      card.innerHTML = `
+         <img src="${product.thumbnail}" alt="product name"/>
+         <div class="product-details">
+            <h4>${product.title}</h4>
+            <p>${product.description}</p>
+            <p>${product.price}</p>
+         </div>
+       
+         `
+      container.appendChild(card);
+    });
+
+  }).catch(error => console.error("faild to load data", error));
+</script>
+
+</html>

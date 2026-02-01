@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Responsive Flexbox Layout</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+    }
+
+    .container {
+      display: flex;
+	  justify-content:center;
+      flex-wrap: wrap; /* allow items to wrap to next line */
+      gap: 20px; /* space between divs */
+    }
+
+		.box {
+      background: lightblue;
+      border: 2px solid steelblue;
+      padding: 30px;
+      text-align: center;
+      flex: 1 1 100%; /* Default: full width (mobile view) */
+    }
+
+    /* Tablet: 2 columns */
+    @media (min-width: 768px) {
+      .box {
+        flex: 1 1 calc(50% - 20px); 
+        /* 50% width - gap adjustment */
+      }
+    }
+
+    /* Large screen: 3 columns */
+    @media (min-width: 992px) {
+      .box {
+        flex: 1 1 calc(33.33% - 20px); 
+        /* 3 columns evenly spaced */
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <div class="box">Div 1</div>
+    <div class="box">Div 2</div>
+    <div class="box">Div 3</div>
+    <div class="box">Div 4</div>
+    <div class="box">Div 5</div>
+    <div class="box">Div 6</div>
+  </div>
+
+</body>
+</html>

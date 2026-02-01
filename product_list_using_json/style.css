@@ -1,0 +1,147 @@
+* {
+  margin: 0;
+  padding: 0;
+  border: none;
+  box-sizing: border-box;
+}
+
+li {
+  list-style: none;
+}
+
+a {
+  text-decoration: none;
+}
+
+.navbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  background-color: white;
+  max-height: 70px;
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 30px;
+  border-bottom: 1px solid rgb(4, 33, 136);
+}
+
+.menu {
+  display: none;
+  flex-direction: column;
+  gap: 30px;
+  position: absolute;
+  top: 70px;
+  left: 0;
+}
+
+.menu li {
+  border-bottom: 1px solid rgb(255, 255, 255);
+  padding: 20px;
+  text-align: center;
+  transition: transform 0.5s linear;
+}
+
+.btn {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  background-color: white;
+}
+
+.btn span {
+  display: block;
+  background-color: rgb(2, 2, 2);
+  width: 25px;
+  height: 3px;
+  border-radius: 2px;
+
+}
+
+.main-body {
+  height: calc(100vh - 70px);
+  display: flex;
+}
+
+.sidebar {
+  display: none;
+  position: fixed;
+  top: 70px;
+  left: 0px;
+  width: 300px;
+  background-image: linear-gradient(rgb(33, 45, 123), rgb(5, 2, 46));
+  color: white;
+  height: calc(100vh - 70px);
+  padding: 40px 20px;
+}
+
+.sidebar h2 {
+  font-size: 30px;
+  padding-bottom: 20px;
+}
+
+.sidebar ul li {
+  padding: 20px;
+  border-bottom: 0.5px solid rgb(255, 255, 255);
+
+
+}
+
+.container {
+
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+  padding: 30px !important;
+  justify-content: center;
+  z-index: -1;
+
+}
+
+
+.card {
+  border: 1px solid black;
+  box-shadow: 0px 0px 5px rgb(78, 77, 77);
+  border-radius: 12px;
+  width: 250px;
+  padding: 15px;
+  height: auto;
+  background: #fff;
+}
+
+.card img {
+  width: 100%;
+  height: 150px;
+  object-fit: cover;
+  border-radius: 8px;
+  margin-bottom: 10px;
+}
+
+@media (min-width:992px) {
+  .menu {
+    display: flex;
+    flex-direction: row;
+    position: relative;
+    top: 0;
+  }
+
+  .menu li {
+    border: none;
+  }
+
+  .btn {
+    display: none;
+  }
+
+  .sidebar {
+    display: block;
+  }
+
+  .container {
+    position: absolute;
+    left: 300px;
+    top: 70px;
+  }
+
+}

@@ -1,0 +1,71 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: "Poppins", sans-serif;
+}
+
+body {
+  background: linear-gradient(135deg, #4facfe, #00f2fe);
+  height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.container {
+  background: white;
+  padding: 30px;
+  border-radius: 15px;
+  box-shadow: 0 5px 25px rgba(0,0,0,0.2);
+  width: 320px;
+  text-align: center;
+}
+
+.search {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+input {
+  width: 70%;
+  padding: 10px;
+  border-radius: 5px;
+  border: 1px solid #aaa;
+  outline: none;
+}
+
+button {
+  padding: 10px 15px;
+  background-color: #4facfe;
+  color: white;
+  border: none;
+  border-radius: 5px;
+  margin-left: 5px;
+  cursor: pointer;
+  transition: 0.3s;
+}
+
+button:hover {
+  background-color: #00c3ff;
+}
+
+.weather {
+  margin-top: 10px;
+}
+
+.weather h2 {
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.weather h3 {
+  font-size: 35px;
+  color: #007bff;
+}
+
+.weather p {
+  margin: 5px 0;
+  color: #555;
+}

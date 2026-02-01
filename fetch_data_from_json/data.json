@@ -1,0 +1,23 @@
+[
+  {
+    "id": 1,
+    "name": "Abhishek Sharma",
+    "email": "abhishek@example.com",
+    "address": "Pune, Maharashtra",
+    "photo": "https://randomuser.me/api/portraits/men/75.jpg"
+  },
+  {
+    "id": 2,
+    "name": "Priya Verma",
+    "email": "priya@example.com",
+    "address": "Mumbai, Maharashtra",
+    "photo": "https://randomuser.me/api/portraits/women/65.jpg"
+  },
+  {
+    "id": 3,
+    "name": "Rahul Singh",
+    "email": "rahul@example.com",
+    "address": "Delhi, India",
+    "photo": "https://randomuser.me/api/portraits/men/45.jpg"
+  }
+]
